@@ -415,6 +415,13 @@ const LEGACY_PROMPT_FUNCTION = 'Prompting';
 const PROMPT_FUNCTION_FILTER = `or(eq(function,'${PROMPT_FUNCTION}'),eq(function,'${LEGACY_PROMPT_FUNCTION}'))`;
 /** Names an output variable must not use. */
 const RESERVED_OUTPUT_NAMES = [...DEFAULT_LLM_OUTPUTS, 'parse_status'];
+/**
+ * The one command of a manifested model's requirements.json. Plain `pip3 install <package>`, with no option
+ * in front of `install`: publishing a decision that uses the model collects these commands into a
+ * requirements file (Dockerfile-requirements.txt), and `pip3 -q install requests` made pip look for a
+ * package named `install` there, so the decision did not publish (reported by Jared Linck, 2026-11).
+ */
+const REQUESTS_INSTALL_COMMAND = 'pip3 install requests';
 
 /** Coerce an unknown attribute value to a finite number, else null. */
 function numOrNull(value: unknown): number | null {
@@ -5837,7 +5844,7 @@ ${scoreCodeReturn}`;
             (
               await createModelContent(
                 promptExperimentRunModel,
-                [{ step: 'install requests', command: 'pip3 -q install requests' }],
+                [{ step: 'install requests', command: REQUESTS_INSTALL_COMMAND }],
                 'requirements.json',
                 'python pickle'
               )
@@ -6027,7 +6034,7 @@ ${scoreCodeReturn}`;
         (
           await createModelContent(
             promptExperimentRunModel,
-            [{ step: 'install requests', command: 'pip3 -q install requests' }],
+            [{ step: 'install requests', command: REQUESTS_INSTALL_COMMAND }],
             'requirements.json',
             'python pickle'
           )
