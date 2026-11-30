@@ -312,7 +312,9 @@ def test_phi_definitions_are_generated_and_read_mounted_weights(repo_root, core,
     assert "generator.append_tokens(input_tokens)" in text and "params.input_ids" not in text
     commands = " ".join(step["command"] for step in json.loads(rendered["requirements.json"].decode()))
     assert "hf download" not in commands and "onnxruntime-genai==0.5.2" not in commands
-    assert (folder / score).read_text(encoding="utf-8").splitlines() == text.splitlines()
+    # the committed file is that render; its first line names the mdb version that wrote it, which a
+    # release moves on without rewriting the file
+    assert (folder / score).read_text(encoding="utf-8").splitlines()[1:] == text.splitlines()[1:]
 
 
 def test_no_requirements_command_puts_an_option_in_front_of_install(repo_root):
