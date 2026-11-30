@@ -328,4 +328,4 @@ def test_api_images_keep_the_base_image_numpy(core):
     before it loaded the scorer (gemini_decision_1 on zeus, 2026-11-12). An API model installs requests only."""
     steps = json.loads(render_assets(_gemini_manifest(core), core)["requirements.json"].decode())
     commands = " ".join(step["command"] for step in steps)
-    assert "numpy" not in commands and "pip3 -q install requests" in commands
+    assert "numpy" not in commands and "pip3 install requests" in commands

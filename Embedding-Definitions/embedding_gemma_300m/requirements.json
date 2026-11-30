@@ -1,15 +1,15 @@
 [
     {
         "step": "upgrade pip before pip install",
-        "command": "pip3 -q install --upgrade pip setuptools wheel"
+        "command": "pip3 install --upgrade pip setuptools wheel"
     },
     {
         "step": "install CPU-only PyTorch (SCR runs on CPU - the default wheel bundles ~2GB of unused CUDA libraries)",
-        "command": "pip3 -q install --extra-index-url https://download.pytorch.org/whl/cpu torch"
+        "command": "pip3 install --extra-index-url https://download.pytorch.org/whl/cpu torch"
     },
     {
         "step": "install huggingface CLI and other packages",
-        "command": "pip3 -q install 'huggingface-hub>=0.18.0' 'sentence-transformers>=5.1' \"numpy==$(python3 -c 'import numpy; print(numpy.__version__)')\""
+        "command": "pip3 install 'huggingface-hub>=0.18.0' 'sentence-transformers>=5.1' \"numpy==$(python3 -c 'import numpy; print(numpy.__version__)')\""
     },
     {
         "step": "download model",

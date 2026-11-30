@@ -749,9 +749,13 @@ def _hf_weight_steps(
             f"weights on the shared llm-weights volume instead - see the "
             f"Administration Guide page 'Serving Open-Weight Models'."
         )
+    # hf.include: a pattern of the files to take, for a repository that holds
+    # several variants of one model (an ONNX repository carries CPU, CUDA and
+    # DirectML builds; all of them are tens of GB).
+    include = f" --include '{hf['include']}'" if hf.get("include") else ""
     return [{
         "step": "download model",
-        "command": f"hf download --quiet {repo} --local-dir /pybox/model/{manifest.model_id}",
+        "command": f"hf download --quiet {repo}{include} --local-dir /pybox/model/{manifest.model_id}",
     }]
 
 
@@ -766,11 +770,16 @@ def _hf_weight_steps(
 KEEP_BASE_NUMPY = "\"numpy==$(python3 -c 'import numpy; print(numpy.__version__)')\""
 
 
+# Every command is plain `pip3 install ...`, with no option in front of `install`. Publishing a decision
+# that uses a model collects the commands of its requirements.json into Dockerfile-requirements.txt, and
+# `pip3 -q install requests` made pip look for a package named `install` there (reported for a manifested
+# prompt, 2026-11). The published models of mdb are containers of their own, where -q worked, but a
+# requirements.json is read the same way wherever it ends up.
 def _render_requirements(manifest: ModelManifest) -> str:
     profile = manifest.runtime.requirements_profile
     upgrade_step = {
         "step": "upgrade pip before pip install",
-        "command": "pip3 -q install --upgrade pip setuptools wheel",
+        "command": "pip3 install --upgrade pip setuptools wheel",
     }
     # SCR containers run on CPU; the default torch wheel bundles ~2GB of unused
     # CUDA libraries, which pushes the image build past the publish timeout.
@@ -779,14 +788,14 @@ def _render_requirements(manifest: ModelManifest) -> str:
     # version, which sorts higher) is preferred from the PyTorch index.
     torch_cpu_step = {
         "step": "install CPU-only PyTorch (SCR runs on CPU - the default wheel bundles ~2GB of unused CUDA libraries)",
-        "command": "pip3 -q install --extra-index-url https://download.pytorch.org/whl/cpu torch",
+        "command": "pip3 install --extra-index-url https://download.pytorch.org/whl/cpu torch",
     }
     if profile == "api-wrapper":
         # requests does not touch numpy, so the base image's numpy stays
         # without KEEP_BASE_NUMPY; the scorers do not use it.
         steps = [
             upgrade_step,
-            {"step": "install common packages", "command": "pip3 -q install requests"},
+            {"step": "install common packages", "command": "pip3 install requests"},
         ]
     elif profile == "hf-transformers":
         hf = manifest.provider.params.get("hf", {})
@@ -798,7 +807,7 @@ def _render_requirements(manifest: ModelManifest) -> str:
             torch_cpu_step,
             {
                 "step": "install huggingface CLI and other packages",
-                "command": f"pip3 -q install 'huggingface-hub>=0.18.0' transformers accelerate {KEEP_BASE_NUMPY}",
+                "command": f"pip3 install 'huggingface-hub>=0.18.0' transformers accelerate {KEEP_BASE_NUMPY}",
             },
         ]
         steps.extend(_hf_weight_steps(manifest, hf, repo))
@@ -806,11 +815,13 @@ def _render_requirements(manifest: ModelManifest) -> str:
         hf = manifest.provider.params.get("hf", {})
         repo = hf.get("repo") or manifest.provider.model_version
         # onnxruntime-genai does not use torch; hf download needs no git-lfs.
+        # The hf_onnx score template feeds the prompt with Generator.append_tokens,
+        # which onnxruntime-genai has from 0.6 on.
         steps = [
             upgrade_step,
             {
                 "step": "install huggingface CLI and other packages",
-                "command": f"pip3 -q install 'huggingface-hub>=0.18.0' onnxruntime-genai {KEEP_BASE_NUMPY}",
+                "command": f"pip3 install 'huggingface-hub>=0.18.0' 'onnxruntime-genai>=0.6' {KEEP_BASE_NUMPY}",
             },
         ]
         steps.extend(_hf_weight_steps(manifest, hf, repo))
@@ -831,13 +842,13 @@ def _render_requirements(manifest: ModelManifest) -> str:
             torch_cpu_step,
             {
                 "step": "install the Von runtime's dependencies, resolved for the image's Python",
-                "command": "pip3 -q install 'transformers>=5.0.0' 'accelerate>=0.26.0' 'pydantic>=2.0.0' "
+                "command": "pip3 install 'transformers>=5.0.0' 'accelerate>=0.26.0' 'pydantic>=2.0.0' "
                            "'click>=8.1.0' 'httpx>=0.27.0' 'fastapi>=0.110.0' 'uvicorn>=0.28.0' "
                            "'huggingface-hub>=0.18.0'",
             },
             {
                 "step": "install the Von runtime itself (declares Python 3.12; its code runs on the image's 3.11)",
-                "command": "pip3 -q install --no-deps --ignore-requires-python 'von-sdk>=1.2.2'",
+                "command": "pip3 install --no-deps --ignore-requires-python 'von-sdk>=1.2.2'",
             },
         ]
         steps.extend(_hf_weight_steps(manifest, hf, repo))
@@ -853,7 +864,7 @@ def _render_requirements(manifest: ModelManifest) -> str:
                 "step": "install huggingface CLI and other packages",
                 # Floor matches the 5.x APIs the generated scorer calls (preprocess,
                 # encode_query, encode_document).
-                "command": f"pip3 -q install 'huggingface-hub>=0.18.0' 'sentence-transformers>=5.1' {KEEP_BASE_NUMPY}",
+                "command": f"pip3 install 'huggingface-hub>=0.18.0' 'sentence-transformers>=5.1' {KEEP_BASE_NUMPY}",
             },
         ]
         steps.extend(_hf_weight_steps(manifest, hf, repo))

@@ -767,7 +767,7 @@ async function assertCreateDialogLayout(target, modalSelector, label) {
   );
   const reqJson = multipartJson(reqUpload.body);
   assert(
-    Array.isArray(reqJson) && reqJson.length === 1 && reqJson[0].command === 'pip3 -q install requests',
+    Array.isArray(reqJson) && reqJson.length === 1 && reqJson[0].command === 'pip3 install requests',
     `requirements.json installs the requests package (got: ${JSON.stringify(reqJson)})`
   );
   const outputVarsIntegrated = multipartJson(findPart2('outputVar.json').body);
