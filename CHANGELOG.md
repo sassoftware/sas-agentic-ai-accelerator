@@ -2,7 +2,18 @@
 
 This changelog documents all the different updates that occur for this framework.
 
-## [Unreleased]
+## [2.7.0] - 2026-11-30
+
+Phi 3 Mini and Phi 3.5 Mini read their weights from the shared volume and run on a current ONNX runtime, mdb recommends the shared volume for large weights, and a decision that uses a manifested prompt publishes to SCR again.
+
+### Upgrading from 2.6.0
+
+Steps 1 and 2 are for every site; steps 3 and 4 only where they apply.
+
+1. Update the checkout to 2.7.0. An editable install of the CLI needs no reinstall.
+2. `mdb builders-import` and reload the Prompt Builder report, then run `mdb check`. The import brings the Prompt Builder page that writes `pip3 install requests`, and the release stamp of 2.7.0; `mdb check` writes the page of the release back into *Start Here*.
+3. Only where a decision with a manifested prompt is published to SCR: manifest the prompt again, or change the command in its `requirements.json` in SAS Model Manager to `pip3 install requests`, then publish the decision.
+4. Only for Phi 3 Mini and Phi 3.5 Mini: stage the weights once on the shared volume, with the `--include` pattern of the definition ([Serving Open-Weight Models](https://sassoftware.github.io/sas-agentic-ai-accelerator/Administration-Guide/Serving-Open-Weight-Models)), then `mdb register --update`, `mdb publish` and `mdb deploy`, which mounts the volume. A Phi container that already runs keeps running until then.
 
 ### Added
 
