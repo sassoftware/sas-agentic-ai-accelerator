@@ -1,5 +1,5 @@
 {
-    "generator": "mdb 2.5.0",
+    "generator": "mdb 2.6.0",
     "manifest_sha256": "8358d6f0938065fd29abf3ba1088aca57fecdc39c44c0523ed7c51c517ad183f",
     "files": {
         "Model-Card.md": "e31029a657a233ba995ebdb724835c60d8caaddf1356bfb13bbbfeee4b5ad3c7",
@@ -9,6 +9,6 @@
         "modelConfiguration.json": "c9c5650f7688e070b16507106deb713cd9737e6714281ed15a641d11ffb58760",
         "options.json": "6138c58b7157bd5e89a2ac03cf0b4ad86b5127d8b9e9f064a3989aeb87ebf830",
         "outputVar.json": "44d1ba094471b76a2af5ad0b5106e11cc97111005d4f27211a772217222a3412",
-        "requirements.json": "9a33900057c3c903a9be658218e8b3f5e51d84055153fd81a6548705f1e3a988"
+        "requirements.json": "838e355dd9812723122efaed2584fc66ffa89389660dc50ad576d34cd84a7bb3"
     }
 }

@@ -313,3 +313,16 @@ def test_phi_definitions_are_generated_and_read_mounted_weights(repo_root, core,
     commands = " ".join(step["command"] for step in json.loads(rendered["requirements.json"].decode()))
     assert "hf download" not in commands and "onnxruntime-genai==0.5.2" not in commands
     assert (folder / score).read_text(encoding="utf-8").splitlines() == text.splitlines()
+
+
+def test_no_requirements_command_puts_an_option_in_front_of_install(repo_root):
+    """`pip3 -q install requests` in a requirements.json kept a decision from publishing: its commands are
+    collected into Dockerfile-requirements.txt, and pip looked for a package named `install`. Generated and
+    hand-kept files alike say `pip3 install ...` (the weights download is `hf download`, another program)."""
+    files = sorted(repo_root.glob("*-Definitions/*/requirements.json"))
+    assert len(files) > 50
+    for path in files:
+        for step in json.loads(path.read_text(encoding="utf-8")):
+            command = step["command"]
+            if "pip" in command.split()[0]:
+                assert command.split()[1] == "install", f"{path.parent.name}: {command}"

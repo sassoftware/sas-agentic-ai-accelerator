@@ -10,7 +10,7 @@ This changelog documents all the different updates that occur for this framework
 
 ### Fixed
 
-- **A decision that uses a manifested prompt publishes to SCR.** The `requirements.json` of a manifested prompt or decision template said `pip3 -q install requests`. Publishing a decision collects these commands into a requirements file, where the `-q` made pip look for a package named `install`. It now says `pip3 install requests`. Manifest the prompt again, or edit its `requirements.json` in SAS Model Manager. Reported by Jared Linck.
+- **A decision that uses a manifested prompt publishes to SCR.** The `requirements.json` of a manifested prompt or decision template said `pip3 -q install requests`. Publishing a decision collects these commands into a requirements file, where the `-q` made pip look for a package named `install`. It now says `pip3 install requests`. Manifest the prompt again, or edit its `requirements.json` in SAS Model Manager. The model definitions and `mdb` write their commands the same way now. Reported by Jared Linck.
 
 ### Changed
 
