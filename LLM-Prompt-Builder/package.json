@@ -15,13 +15,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "bootstrap": "^5.3.8",
-    "dompurify": "^3.4.17",
-    "marked": "^18.1.2"
+    "bootstrap": "^5.3.9",
+    "dompurify": "^3.5.0",
+    "marked": "^18.3.0"
   },
   "devDependencies": {
     "fflate": "^0.8.3",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5"
+    "vite": "^8.4.0"
   }
 }
